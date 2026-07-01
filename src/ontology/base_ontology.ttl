@@ -1,0 +1,248 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix iob: <http://iob.industrial.ai/ontology/> .
+@prefix iobi: <http://iob.industrial.ai/instances/> .
+
+# =========================================================================
+# Industrial Ontology Blueprint — Phase 1
+# Base Namespace:        http://iob.industrial.ai/ontology/      (iob:)
+# Individual Instances:  http://iob.industrial.ai/instances/     (iobi:)
+# =========================================================================
+
+iob:IndustrialOntology rdf:type owl:Ontology ;
+    rdfs:label "Industrial Ontology Blueprint" ;
+    rdfs:comment "Phase 1 semantic schema for factory spatial hierarchy, industrial assets, sub-components, telemetry, maintenance records, and failure logs." .
+
+# =========================================================================
+# 1. CLASS DEFINITIONS (The Structural Schema)
+# =========================================================================
+
+# -------------------------------------------------------------------------
+# Spatial Layer: Plant Site -> Process Area -> Process Line
+# -------------------------------------------------------------------------
+
+iob:SpatialEntity rdf:type owl:Class ;
+    rdfs:label "Spatial Entity" ;
+    rdfs:comment "Abstract class for physical factory footprint entities." .
+
+iob:PlantSite rdf:type owl:Class ;
+    rdfs:subClassOf iob:SpatialEntity ;
+    rdfs:label "Plant Site" ;
+    rdfs:comment "Top-level factory or plant location containing process areas." .
+
+iob:ProcessArea rdf:type owl:Class ;
+    rdfs:subClassOf iob:SpatialEntity ;
+    rdfs:label "Process Area" ;
+    rdfs:comment "Functional area inside a plant site, such as compression or turbine generation." .
+
+iob:ProcessLine rdf:type owl:Class ;
+    rdfs:subClassOf iob:SpatialEntity ;
+    rdfs:label "Process Line" ;
+    rdfs:comment "Specific production or utility line where physical assets are deployed." .
+
+# -------------------------------------------------------------------------
+# Asset Layer: IndustrialAsset -> equipment classes; AssetComponent
+# -------------------------------------------------------------------------
+
+iob:IndustrialAsset rdf:type owl:Class ;
+    rdfs:label "Industrial Asset" ;
+    rdfs:comment "Top-level class for all physical manufacturing machinery." .
+
+iob:GasTurbine rdf:type owl:Class ;
+    rdfs:subClassOf iob:IndustrialAsset ;
+    rdfs:label "Gas Turbine" .
+
+iob:CentrifugalCompressor rdf:type owl:Class ;
+    rdfs:subClassOf iob:IndustrialAsset ;
+    rdfs:label "Centrifugal Compressor" .
+
+iob:AssetComponent rdf:type owl:Class ;
+    rdfs:label "Asset Component" ;
+    rdfs:comment "Internal operational sub-assemblies such as bearings, seals, valves, couplings, and actuators." .
+
+# -------------------------------------------------------------------------
+# Telemetry Layer: sensor channels and observations bound to assets
+# -------------------------------------------------------------------------
+
+iob:TelemetryChannel rdf:type owl:Class ;
+    rdfs:label "Telemetry Channel" ;
+    rdfs:comment "A named sensor stream or edge-gateway tag that observes an industrial asset." .
+
+iob:TelemetryObservation rdf:type owl:Class ;
+    rdfs:label "Telemetry Observation" ;
+    rdfs:comment "A timestamped telemetry reading emitted by a telemetry channel." .
+
+# -------------------------------------------------------------------------
+# Event Layer: OperationalEvent -> MaintenanceRecord / FailureLog
+# -------------------------------------------------------------------------
+
+iob:OperationalEvent rdf:type owl:Class ;
+    rdfs:label "Operational Event" ;
+    rdfs:comment "Abstract class for temporal factory footprints." .
+
+iob:MaintenanceRecord rdf:type owl:Class ;
+    rdfs:subClassOf iob:OperationalEvent ;
+    rdfs:label "Maintenance Record" .
+
+iob:FailureLog rdf:type owl:Class ;
+    rdfs:subClassOf iob:OperationalEvent ;
+    rdfs:label "Failure Log" .
+
+# =========================================================================
+# 2. OBJECT PROPERTIES (Entity-to-Entity Verbs)
+# =========================================================================
+
+# -------------------------------------------------------------------------
+# Spatial containment relationships
+# -------------------------------------------------------------------------
+
+iob:hasProcessArea rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:PlantSite ;
+    rdfs:range iob:ProcessArea ;
+    rdfs:label "has process area" .
+
+iob:hasProcessLine rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:ProcessArea ;
+    rdfs:range iob:ProcessLine ;
+    rdfs:label "has process line" .
+
+iob:containsAsset rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:ProcessLine ;
+    rdfs:range iob:IndustrialAsset ;
+    rdfs:label "contains asset" .
+
+iob:deployedOnLine rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:IndustrialAsset ;
+    rdfs:range iob:ProcessLine ;
+    rdfs:label "deployed on line" .
+
+# -------------------------------------------------------------------------
+# Asset/component and event relationships
+# -------------------------------------------------------------------------
+
+iob:hasComponent rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:IndustrialAsset ;
+    rdfs:range iob:AssetComponent ;
+    rdfs:label "has component" .
+
+iob:hasLoggedEvent rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:IndustrialAsset ;
+    rdfs:range iob:OperationalEvent ;
+    rdfs:label "has logged event" .
+
+iob:mitigatedBy rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:FailureLog ;
+    rdfs:range iob:MaintenanceRecord ;
+    rdfs:label "mitigated by" .
+
+# -------------------------------------------------------------------------
+# Telemetry relationships
+# -------------------------------------------------------------------------
+
+iob:hasTelemetryChannel rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:IndustrialAsset ;
+    rdfs:range iob:TelemetryChannel ;
+    rdfs:label "has telemetry channel" .
+
+iob:observesAsset rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:TelemetryChannel ;
+    rdfs:range iob:IndustrialAsset ;
+    rdfs:label "observes asset" .
+
+iob:generatedObservation rdf:type owl:ObjectProperty ;
+    rdfs:domain iob:TelemetryChannel ;
+    rdfs:range iob:TelemetryObservation ;
+    rdfs:label "generated observation" .
+
+# =========================================================================
+# 3. DATA PROPERTIES (Entity attributes / Literal value bounds)
+# =========================================================================
+
+# -------------------------------------------------------------------------
+# Spatial and asset identity attributes
+# -------------------------------------------------------------------------
+
+iob:siteUID rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:PlantSite ;
+    rdfs:range xsd:string ;
+    rdfs:label "site UID" .
+
+iob:areaUID rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:ProcessArea ;
+    rdfs:range xsd:string ;
+    rdfs:label "area UID" .
+
+iob:lineUID rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:ProcessLine ;
+    rdfs:range xsd:string ;
+    rdfs:label "line UID" .
+
+iob:assetUID rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:IndustrialAsset ;
+    rdfs:range xsd:string ;
+    rdfs:label "asset UID" .
+
+iob:componentUID rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:AssetComponent ;
+    rdfs:range xsd:string ;
+    rdfs:label "component UID" .
+
+iob:componentName rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:AssetComponent ;
+    rdfs:range xsd:string ;
+    rdfs:label "component name" .
+
+# -------------------------------------------------------------------------
+# Event attributes
+# -------------------------------------------------------------------------
+
+iob:eventUID rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:OperationalEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "event UID" .
+
+iob:eventTimestamp rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:OperationalEvent ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "event timestamp" .
+
+iob:shaftOffsetAdjustment rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:MaintenanceRecord ;
+    rdfs:range xsd:float ;
+    rdfs:label "shaft offset adjustment" .
+
+iob:downtimeHours rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:FailureLog ;
+    rdfs:range xsd:float ;
+    rdfs:label "downtime hours" .
+
+iob:eventLogDetails rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:OperationalEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "event log details" .
+
+# -------------------------------------------------------------------------
+# Telemetry attributes
+# -------------------------------------------------------------------------
+
+iob:telemetryTag rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:TelemetryChannel ;
+    rdfs:range xsd:string ;
+    rdfs:label "telemetry tag" .
+
+iob:engineeringUnit rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:TelemetryChannel ;
+    rdfs:range xsd:string ;
+    rdfs:label "engineering unit" .
+
+iob:observedValue rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:TelemetryObservation ;
+    rdfs:range xsd:float ;
+    rdfs:label "observed value" .
+
+iob:observedAt rdf:type owl:DatatypeProperty ;
+    rdfs:domain iob:TelemetryObservation ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "observed at" .

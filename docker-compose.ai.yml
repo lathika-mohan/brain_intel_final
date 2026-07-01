@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  neo4j-dev:
+    image: neo4j:5.12.0-enterprise
+    container_name: iob-neo4j-dev
+    ports:
+      - "7474:7474" # Browser UI
+      - "7687:7687" # Bolt Protocol
+    environment:
+      - NEO4J_AUTH=neo4j/iob_secure_password_2026
+      - NEO4J_PLUGINS=["apoc", "gds"] # Graph Data Science algorithms
+    volumes:
+      - iob_neo4j_data:/data
+
+  qdrant-dev:
+    image: qdrant/qdrant:v1.6.1
+    container_name: iob-qdrant-dev
+    ports:
+      - "6333:6333" # REST API
+      - "6334:6334" # gRPC
+    volumes:
+      - iob_qdrant_storage:/qdrant/storage
+
+volumes:
+  iob_neo4j_data:
+  iob_qdrant_storage:
